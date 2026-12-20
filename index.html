@@ -103,10 +103,9 @@ const yrs=()=>Array.from({length:11},(_,i)=>2026+i);
 const yearPick=()=>`<span style="display:inline-flex;align-items:center;gap:8px"><b>Year</b><select id="yr" style="width:auto">${yrs().map(y=>`<option ${y===S.year?"selected":""}>${y}</option>`).join("")}</select></span>`;
 const NOWY=new Date().getFullYear();
 const startYear=m=>{const y=new Date(m.created_at).getFullYear();return y>2000?y:LEGACY_YEAR};
-const feeState=(m,y)=>{const v=(m.maint||{})["f-"+y];if(v!==undefined)return v;return y===LEGACY_YEAR&&m.paid==="YES"?"-":"NO"};
-const feeOn=(m,y)=>feeState(m,y)!=="NO";
-const arrears=(m,y)=>{let s=0;for(let k=startYear(m);k<y;k++)if(!feeOn(m,k))s+=fee(m);return s};
-const yearSummary=L=>{const out=[],y0=Math.min(NOWY,S.year,...L.map(startYear)),y1=Math.max(NOWY,S.year);for(let y=y0;y<=y1;y++){const b=L.filter(m=>y>=startYear(m));out.push({y,n:b.length,b:b.reduce((s,m)=>s+fee(m),0),c:b.filter(m=>feeOn(m,y)).reduce((s,m)=>s+fee(m),0)})}return out};
+const mCount=(m,y)=>MONTHS.filter((_,j)=>mo(m,y,j)).length;
+const mArrears=(m,y)=>{let s=0;for(let k=startYear(m);k<y;k++)s+=(12-mCount(m,k))*MFEE;return s};
+const mSummary=L=>{const out=[],y0=Math.min(NOWY,S.year,...L.map(startYear)),y1=Math.max(NOWY,S.year);for(let y=y0;y<=y1;y++){const b=L.filter(m=>y>=startYear(m));out.push({y,n:b.length,b:b.length*12*MFEE,c:b.reduce((s,m)=>s+mCount(m,y)*MFEE,0)})}return out};
 const sec=k=>S.admin||(S.perms.pos===undefined&&S.perms.pg===undefined?k==="pos":!!S.perms[k]);
 const avail=()=>["pos","pg"].filter(sec);
 const scope=()=>S.merchants.filter(m=>sec(ty(m))&&(S.sec==="all"||ty(m)===S.sec));
@@ -149,9 +148,10 @@ function xlsxData(){
  b["!cols"]=[{wch:5},{wch:34},{wch:12},{wch:14},{wch:18},{wch:16},{wch:12},{wch:8},{wch:14},{wch:8},{wch:12}];
  XLSX.utils.book_append_sheet(wb,a,"Dashboard");XLSX.utils.book_append_sheet(wb,b,"Merchant Register");
  const pgl=m.filter(x=>ty(x)==="pg");if(pgl.length){const mq=(x,j)=>mo(x,S.year,j);const c=XLSX.utils.aoa_to_sheet([["NO","MERCHANT","TERMINAL ID",...MONTHS,"MONTHS PAID","COLLECTED ($)","BALANCE ($)"],...pgl.map((x,i)=>{const n=MONTHS.filter((_,j)=>mq(x,j)).length;return [i+1,x.name,x.terminal,...MONTHS.map((_,j)=>mq(x,j)?"YES":"NO"),n,n*MFEE,(12-n)*MFEE]})]);c["!cols"]=[{wch:5},{wch:34},{wch:12}];XLSX.utils.book_append_sheet(wb,c,"PG Maintenance "+S.year)}
-if(m.some(x=>ty(x)==="pg")){const pgm=m.filter(x=>ty(x)==="pg"),Y=S.year,rowsY=pgm.map((x,i)=>{const st=feeState(x,Y),nb=Y<startYear(x),ar=nb?0:arrears(x,Y);return [i+1,ty(x)==="pg"?"PG":"POS",x.name,nb?0:fee(x),nb?"NOT BILLED":st==="NO"?"UNPAID":st==="-"?"PAID":"PAID - "+MONTHS[+st],!nb&&st!=="NO"?fee(x):0,ar,nb?0:(st==="NO"?fee(x):0)+ar]});
- const sh=XLSX.utils.aoa_to_sheet([["NO","SYSTEM","MERCHANT","ANNUAL FEE ($)","STATUS","COLLECTED ($)","EARLIER YEARS UNPAID ($)","TOTAL DUE ($)"],...rowsY]);sh["!cols"]=[{wch:5},{wch:8},{wch:34},{wch:14},{wch:16},{wch:14},{wch:24},{wch:14}];XLSX.utils.book_append_sheet(wb,sh,"Yearly Fees "+Y);
- const s2=XLSX.utils.aoa_to_sheet([["YEAR","MERCHANTS BILLED","BILLED ($)","COLLECTED ($)","OUTSTANDING ($)","COLLECTED %"],...yearSummary(pgm).map(q=>[q.y,q.n,q.b,q.c,q.b-q.c,q.b?Math.round(q.c/q.b*100)+"%":"-"])]);s2["!cols"]=[{wch:8},{wch:18},{wch:12},{wch:14},{wch:16},{wch:14}];XLSX.utils.book_append_sheet(wb,s2,"Yearly Summary");}
+if(m.some(x=>ty(x)==="pg")){const pgm=m.filter(x=>ty(x)==="pg"),Y=S.year;
+ const rowsY=pgm.map((x,i)=>{const nb=Y<startYear(x),n=mCount(x,Y),ar=nb?0:mArrears(x,Y);return [i+1,x.name,nb?0:12*MFEE,nb?0:n,nb?0:n*MFEE,nb?0:(12-n)*MFEE,ar,nb?0:(12-n)*MFEE+ar]});
+ const sh=XLSX.utils.aoa_to_sheet([["NO","MERCHANT","BILLED ($)","MONTHS PAID","COLLECTED ($)","OUTSTANDING ($)","EARLIER YEARS UNPAID ($)","TOTAL DUE ($)"],...rowsY]);sh["!cols"]=[{wch:5},{wch:34},{wch:12},{wch:13},{wch:14},{wch:16},{wch:24},{wch:14}];XLSX.utils.book_append_sheet(wb,sh,"Yearly Fees "+Y);
+ const s2=XLSX.utils.aoa_to_sheet([["YEAR","MERCHANTS BILLED","BILLED ($)","COLLECTED ($)","OUTSTANDING ($)","COLLECTED %"],...mSummary(pgm).map(q=>[q.y,q.n,q.b,q.c,q.b-q.c,q.b?Math.round(q.c/q.b*100)+"%":"-"])]);s2["!cols"]=[{wch:8},{wch:18},{wch:12},{wch:14},{wch:16},{wch:14}];XLSX.utils.book_append_sheet(wb,s2,"Yearly Summary");}
  return XLSX.write(wb,{type:"array",bookType:"xlsx"});
 }
 const xbtn=()=>can("export")&&downloads?'<button class="pri" data-a="xlsx">⬇ Export to Excel</button>':"";
@@ -192,19 +192,17 @@ function dashMain(){
  return h;
 }
 function yearly(){
- const Y=S.year,L=S.merchants.filter(m=>ty(m)==="pg"&&sec("pg")),billed=L.filter(m=>Y>=startYear(m)),sum=a=>a.reduce((s,m)=>s+fee(m),0);
- const due=sum(billed),got=sum(billed.filter(m=>feeOn(m,Y))),arr=billed.reduce((s,m)=>s+arrears(m,Y),0);
+ const Y=S.year,L=S.merchants.filter(m=>ty(m)==="pg"&&sec("pg")),billed=L.filter(m=>Y>=startYear(m));
+ const due=billed.length*12*MFEE,got=billed.reduce((s,m)=>s+mCount(m,Y)*MFEE,0),arr=billed.reduce((s,m)=>s+mArrears(m,Y),0);
  const k=(l,v,c)=>`<div class="card kpi"><span>${l}</span><b${c?` style="color:var(--${c})"`:""}>${v}</b></div>`;
- const mon=MONTHS.map((n,j)=>[n,sum(billed.filter(m=>feeState(m,Y)===String(j)))]),unset=sum(billed.filter(m=>feeState(m,Y)==="-"));
- const rows=L.map((m,i)=>{const st=feeState(m,Y),nb=Y<startYear(m),ar=nb?0:arrears(m,Y);
-  const sel=nb?'<span class="mu">Not billed yet</span>':can("edit")?`<select data-yf="${esc(m._id)}" style="width:auto"><option value="NO" ${st==="NO"?"selected":""}>Unpaid</option>${st==="-"?'<option value="-" selected>Paid (month not set)</option>':""}${MONTHS.map((n,j)=>`<option value="${j}" ${st===String(j)?"selected":""}>Paid · ${n}</option>`).join("")}</select>`:tag(st==="NO"?"NO":"YES");
-  return `<tr><td>${i+1}</td><td data-l="System">${tag(ty(m)==="pg"?"PG":"POS")}</td><td data-l="Merchant"><b>${esc(m.name)}</b></td><td data-l="Annual fee">${nb?"—":"$"+fee(m)}</td><td data-l="Status">${sel}</td><td data-l="Collected">$${!nb&&st!=="NO"?fee(m):0}</td><td data-l="Earlier years unpaid">${ar?`<span style="color:var(--er)">$${ar}</span>`:"$0"}</td><td data-l="Total due">$${nb?0:(st==="NO"?fee(m):0)+ar}</td></tr>`}).join("");
- return `<div class="row">${yearPick()}<span class="mu">Payment Gateway merchants only</span></div>
- <div class="grid">${k("Fees billed "+Y+" ($)",due)}${k("Collected "+Y+" ($)",got,"ok")}${k("Outstanding "+Y+" ($)",due-got,"er")}${k("Unpaid from earlier years ($)",arr,"er")}${k("Total still to collect ($)",due-got+arr,"er")}</div>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h2>Collected by month, ${Y} ($)</h2>${col(mon,"#0471AD")}${unset?`<p class="mu" style="margin:10px 0 0">$${unset} of the $${got} collected has no month set yet, so it is not in the bars. Choose its month in the table below.</p>`:""}</div>
- <div class="card scroll"><h2>All years side by side</h2><table><tr><th>Year</th><th>Billed</th><th>Collected</th><th>Outstanding</th><th>Collected %</th></tr>${yearSummary(L).map(r=>`<tr><td><b>${r.y}</b></td><td>$${r.b}</td><td>$${r.c}</td><td>$${r.b-r.c}</td><td>${r.b?Math.round(r.c/r.b*100):0}%</td></tr>`).join("")}</table></div></div>
- <div class="row"><span class="mu">Pick the month each merchant paid. Anything left unpaid is carried into the next year as "earlier years unpaid".</span></div>
- <div class="card scroll"><h2>Payment Gateway annual fee by merchant, ${Y}</h2><table class="rt"><tr><th>#</th><th>System</th><th>Merchant</th><th>Annual fee</th><th>Status</th><th>Collected</th><th>Earlier years unpaid</th><th>Total due</th></tr>${rows||'<tr><td colspan="8" class="mu">No merchants.</td></tr>'}</table></div>`;
+ const mon=MONTHS.map((n,j)=>[n,billed.filter(m=>mo(m,Y,j)).length*MFEE]);
+ const rows=L.map((m,i)=>{const nb=Y<startYear(m),n=mCount(m,Y),ar=nb?0:mArrears(m,Y);
+  return `<tr><td>${i+1}</td><td data-l="Merchant"><b>${esc(m.name)}</b></td><td data-l="Billed">${nb?"—":"$"+12*MFEE}</td><td data-l="Months paid">${nb?"—":n+" / 12"}</td><td data-l="Collected">$${nb?0:n*MFEE}</td><td data-l="Outstanding">$${nb?0:(12-n)*MFEE}</td><td data-l="Earlier years unpaid">${ar?`<span style="color:var(--er)">$${ar}</span>`:"$0"}</td><td data-l="Total due">$${nb?0:(12-n)*MFEE+ar}</td></tr>`}).join("");
+ return `<div class="row">${yearPick()}<span class="mu">Payment Gateway monthly fee: $${MFEE} × 12 months = $${12*MFEE} per merchant per year. Mark payments on the PG maintenance fee tab.</span></div>
+ <div class="grid">${k("Billed "+Y+" ($)",due)}${k("Collected "+Y+" ($)",got,"ok")}${k("Outstanding "+Y+" ($)",due-got,"er")}${k("Unpaid from earlier years ($)",arr,"er")}${k("Total still to collect ($)",due-got+arr,"er")}</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h2>Collected by month, ${Y} ($)</h2>${col(mon,"#0471AD")}</div>
+ <div class="card scroll"><h2>All years side by side</h2><table><tr><th>Year</th><th>Billed</th><th>Collected</th><th>Outstanding</th><th>Collected %</th></tr>${mSummary(L).map(r=>`<tr><td><b>${r.y}</b></td><td>$${r.b}</td><td>$${r.c}</td><td>$${r.b-r.c}</td><td>${r.b?Math.round(r.c/r.b*100):0}%</td></tr>`).join("")}</table></div></div>
+ <div class="card scroll"><h2>Payment Gateway fee by merchant, ${Y}</h2><table class="rt"><tr><th>#</th><th>Merchant</th><th>Billed</th><th>Months paid</th><th>Collected</th><th>Outstanding</th><th>Earlier years unpaid</th><th>Total due</th></tr>${rows||'<tr><td colspan="8" class="mu">No merchants.</td></tr>'}</table></div>`;
 }
 function maint(){
  const L=S.merchants.filter(m=>ty(m)==="pg"),on=(m,j)=>mo(m,S.year,j);
