@@ -90,44 +90,16 @@ dialog::backdrop{background:rgba(8,18,32,.55)}.f{display:grid;grid-template-colu
 /* ===== 1. PASTE YOUR SUPABASE DETAILS HERE (Project Settings > API) ===== */
 const SUPABASE_URL="https://iuhgzedhbxavdtebncgl.supabase.co",SUPABASE_KEY="sb_publishable_MXvwu6qSksE3C5-0f43Inw_CKT6ax_K";
 /* ======================================================================= */
-const SEED=[
-["HOLIDAY HOTEL RECEPTION","POS10001","37189355","MER10001","AFGOYE ROAD","MOGADISHU","7011","150","YES","ACTIVE"],
-["HOLIDAY HOTEL RESTAURANT BUFFET","POS10002","37189355","MER10002","AFGOYE ROAD","MOGADISHU","7011","150","YES","ACTIVE"],
-["HOLIDAY HOTEL CASHIER ONE","POS10003","37189355","MER10003","AFGOYE ROAD","MOGADISHU","7011","150","YES","ACTIVE"],
-["HOLIDAY HOTEL CASHIER TWO","POS10004","37189355","MER10004","AFGOYE ROAD","MOGADISHU","7011","200","YES","ACTIVE"],
-["NOBAL POINT HOTEL","POS10005","35232688","NOBAL12345","AIRPORT ROAD","MOGADISHU","7011","FREE PROMO","NO","ACTIVE"],
-["CITY ZONE TRAVEL AGENCY","POS10006","37228681","CITYZONE12345","KISMAYO","KISMAYO","4722","200","YES","INACTIVE"],
-["JOWHARA INTERNATIONAL HOTEL","POS10007","32708287","JOWHARA12345","AIRPORT ROAD","MOGADISHU","7011","170","YES","ACTIVE"],
-["OZDELIK","POS10008","35215286","OZDELIK12345","AFGOYE ROAD","MOGADISHU","5651","150","YES","ACTIVE"],
-["ALTINYILDIZ AC&CO","POS10009","35215330","ALTINYILDIZ12345","AFGOYE ROAD","MOGADISHU","5611","150","YES","ACTIVE"],
-["JOWHARA INTERNATIONAL HOTEL (ONE)","POS10010","33980052","JOWHARAINT12345","AFGOYE ROAD","MOGADISHU","7011","170","YES","ONPROCES"],
-["FEEFO FOODS LIMITED","POS10011","34760403","FEETO12345","","","","150","YES","ONPROCES"],
-["FEETO FOOD LIMITED","POS10012","34760403","FEETO12345","","","7211","150","YES","ONPROCES"],
-["LIKENEW SAMRT LAUNDRY","POS10013","34641273","LIKENEW123456","","","","150","YES","ONPROCES"],
-["LIKENEW SAMRT LAUNDRY","POS10014","34641273","LIKENEW123456","","","","150","YES","ONPROCES"],
-["ESPRESSOLAB","POS10015","38696515","ESPERESO12345","AFGOYE ROAD","MOGADISHU","5812","FREE","NO","ACTIVE"],
-["BARAKO MARKET","POS10016","37267757","BARAKO12345","AIRPORT ROAD","MOGADISHU","5411","150","NO","ONPROCES"]];
+const SEED=[];
 const KEYS=["name","terminal","account","mid","street","city","mcc","fee","paid","status"];
 const LABEL=["Merchant name","Terminal ID","Account number","Merchant ID","Street","City","MCC","Onboarding fee","Paid","Status"];
 const PERMS=[["pos","POS system"],["pg","Payment Gateway"],["view","View data"],["add","Add"],["edit","Edit"],["delete","Delete"],["export","Export CSV"]];
 const MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],MFEE=25;
-const SEED_PG=[
-["waxkabaro Academy int","TID00001","38415427","MIDWXBAC","AFGOYE ROAD","MOGADISHU","8299","50","YES","ACTIVE"],
-["BIXI (EDIR)","TID00002","37422767","MIDEDIR","AFGOYE ROAD","MOGADISHU","4829","50","YES","ACTIVE"],
-["SAFARI HOTELS AND RESORTS","TID00003","37486650","MIDHSR01","Safari road, Borama","BORAMA","7011","50","","ACTIVE"],
-["Telesom Company","TID00004","37486650","MIDTC01","Bridge Road, Hargeisa","HERGEISE","4814","50","","ACTIVE"],
-["BARAKO HYPERMARKET","TID00005","35886088","MIDBHM88","AFGOYE ROAD","MOGADISHU","5411","50","NO","ACTIVE"],
-["SMART INSTITUTE FOR TRAINING AND CONSULT","TID00006","38484251","SITCO4251","AFGOYE ROAD","MOGADISHU","8299","50","NO","ACTIVE"],
-["HOLIDAY RESORT HOTEL AND RESTAURENT","TID00007","37189355","HOLIDAYH","SAHAL TERMINAL AREA","MOGADISHU","7011","50","YES","ACTIVE"],
-["SOMALI ONLINE MARKET SERVICES","TID00008","32972474","SOOMAR","MAKA AL MUKARAMA","MOGADISHU","5411","50","YES","ACTIVE"],
-["YIKSI LTD","TID00009","37570172","YIKSI0001","AFGOYE ROAD","MOGADISHU","6050","100","YES","ACTIVE"],
-["NOBAL POINT HOTEL","TID00010","35232688","NOBALPG123","AIRPORT ROAD","MOGADISHU","7011","100","YES","ACTIVE"],
-["DOOGSAN TRAVEL AGENCY","TID00011","34395038","DOOGSAN123","AFGOYE ROAD","MOGADISHU","4722","100","YES","INPROGRESS"],
-["BIRIQ STORE","TID00012","38695533","BIRIQ12345","AFGOYE ROAD","MOGADISHU","","50","YES","ACTIVE"]];
+const SEED_PG=[];
 const ty=m=>m.type||"pos";
 const LEGACY_YEAR=2026;
 const mo=(m,y,j)=>{const c=m.maint||{};return c[y+"-"+j]==="YES"||(y===LEGACY_YEAR&&c[j]==="YES")};
-const yrs=()=>{const set=new Set();const y0=new Date().getFullYear();for(let y=y0-3;y<=y0+1;y++)set.add(y);S.merchants.forEach(m=>Object.keys(m.maint||{}).forEach(k=>{const q=k.split("-");if(q.length===2&&+q[0]>2000)set.add(+q[0])}));return [...set].sort((a,b)=>a-b)};
+const yrs=()=>Array.from({length:11},(_,i)=>2026+i);
 const yearPick=()=>`<span style="display:inline-flex;align-items:center;gap:8px"><b>Year</b><select id="yr" style="width:auto">${yrs().map(y=>`<option ${y===S.year?"selected":""}>${y}</option>`).join("")}</select></span>`;
 const NOWY=new Date().getFullYear();
 const startYear=m=>{const y=new Date(m.created_at).getFullYear();return y>2000?y:LEGACY_YEAR};
@@ -177,9 +149,9 @@ function xlsxData(){
  b["!cols"]=[{wch:5},{wch:34},{wch:12},{wch:14},{wch:18},{wch:16},{wch:12},{wch:8},{wch:14},{wch:8},{wch:12}];
  XLSX.utils.book_append_sheet(wb,a,"Dashboard");XLSX.utils.book_append_sheet(wb,b,"Merchant Register");
  const pgl=m.filter(x=>ty(x)==="pg");if(pgl.length){const mq=(x,j)=>mo(x,S.year,j);const c=XLSX.utils.aoa_to_sheet([["NO","MERCHANT","TERMINAL ID",...MONTHS,"MONTHS PAID","COLLECTED ($)","BALANCE ($)"],...pgl.map((x,i)=>{const n=MONTHS.filter((_,j)=>mq(x,j)).length;return [i+1,x.name,x.terminal,...MONTHS.map((_,j)=>mq(x,j)?"YES":"NO"),n,n*MFEE,(12-n)*MFEE]})]);c["!cols"]=[{wch:5},{wch:34},{wch:12}];XLSX.utils.book_append_sheet(wb,c,"PG Maintenance "+S.year)}
-{const Y=S.year,rowsY=m.map((x,i)=>{const st=feeState(x,Y),nb=Y<startYear(x),ar=nb?0:arrears(x,Y);return [i+1,ty(x)==="pg"?"PG":"POS",x.name,nb?0:fee(x),nb?"NOT BILLED":st==="NO"?"UNPAID":st==="-"?"PAID":"PAID - "+MONTHS[+st],!nb&&st!=="NO"?fee(x):0,ar,nb?0:(st==="NO"?fee(x):0)+ar]});
+if(m.some(x=>ty(x)==="pg")){const pgm=m.filter(x=>ty(x)==="pg"),Y=S.year,rowsY=pgm.map((x,i)=>{const st=feeState(x,Y),nb=Y<startYear(x),ar=nb?0:arrears(x,Y);return [i+1,ty(x)==="pg"?"PG":"POS",x.name,nb?0:fee(x),nb?"NOT BILLED":st==="NO"?"UNPAID":st==="-"?"PAID":"PAID - "+MONTHS[+st],!nb&&st!=="NO"?fee(x):0,ar,nb?0:(st==="NO"?fee(x):0)+ar]});
  const sh=XLSX.utils.aoa_to_sheet([["NO","SYSTEM","MERCHANT","ANNUAL FEE ($)","STATUS","COLLECTED ($)","EARLIER YEARS UNPAID ($)","TOTAL DUE ($)"],...rowsY]);sh["!cols"]=[{wch:5},{wch:8},{wch:34},{wch:14},{wch:16},{wch:14},{wch:24},{wch:14}];XLSX.utils.book_append_sheet(wb,sh,"Yearly Fees "+Y);
- const s2=XLSX.utils.aoa_to_sheet([["YEAR","MERCHANTS BILLED","BILLED ($)","COLLECTED ($)","OUTSTANDING ($)","COLLECTED %"],...yearSummary(m).map(q=>[q.y,q.n,q.b,q.c,q.b-q.c,q.b?Math.round(q.c/q.b*100)+"%":"-"])]);s2["!cols"]=[{wch:8},{wch:18},{wch:12},{wch:14},{wch:16},{wch:14}];XLSX.utils.book_append_sheet(wb,s2,"Yearly Summary");}
+ const s2=XLSX.utils.aoa_to_sheet([["YEAR","MERCHANTS BILLED","BILLED ($)","COLLECTED ($)","OUTSTANDING ($)","COLLECTED %"],...yearSummary(pgm).map(q=>[q.y,q.n,q.b,q.c,q.b-q.c,q.b?Math.round(q.c/q.b*100)+"%":"-"])]);s2["!cols"]=[{wch:8},{wch:18},{wch:12},{wch:14},{wch:16},{wch:14}];XLSX.utils.book_append_sheet(wb,s2,"Yearly Summary");}
  return XLSX.write(wb,{type:"array",bookType:"xlsx"});
 }
 const xbtn=()=>can("export")&&downloads?'<button class="pri" data-a="xlsx">⬇ Export to Excel</button>':"";
@@ -220,19 +192,19 @@ function dashMain(){
  return h;
 }
 function yearly(){
- const Y=S.year,L=scope(),billed=L.filter(m=>Y>=startYear(m)),sum=a=>a.reduce((s,m)=>s+fee(m),0);
+ const Y=S.year,L=S.merchants.filter(m=>ty(m)==="pg"&&sec("pg")),billed=L.filter(m=>Y>=startYear(m)),sum=a=>a.reduce((s,m)=>s+fee(m),0);
  const due=sum(billed),got=sum(billed.filter(m=>feeOn(m,Y))),arr=billed.reduce((s,m)=>s+arrears(m,Y),0);
  const k=(l,v,c)=>`<div class="card kpi"><span>${l}</span><b${c?` style="color:var(--${c})"`:""}>${v}</b></div>`;
- const mon=MONTHS.map((n,j)=>[n,sum(billed.filter(m=>feeState(m,Y)===String(j)))]);
+ const mon=MONTHS.map((n,j)=>[n,sum(billed.filter(m=>feeState(m,Y)===String(j)))]),unset=sum(billed.filter(m=>feeState(m,Y)==="-"));
  const rows=L.map((m,i)=>{const st=feeState(m,Y),nb=Y<startYear(m),ar=nb?0:arrears(m,Y);
   const sel=nb?'<span class="mu">Not billed yet</span>':can("edit")?`<select data-yf="${esc(m._id)}" style="width:auto"><option value="NO" ${st==="NO"?"selected":""}>Unpaid</option>${st==="-"?'<option value="-" selected>Paid (month not set)</option>':""}${MONTHS.map((n,j)=>`<option value="${j}" ${st===String(j)?"selected":""}>Paid · ${n}</option>`).join("")}</select>`:tag(st==="NO"?"NO":"YES");
   return `<tr><td>${i+1}</td><td data-l="System">${tag(ty(m)==="pg"?"PG":"POS")}</td><td data-l="Merchant"><b>${esc(m.name)}</b></td><td data-l="Annual fee">${nb?"—":"$"+fee(m)}</td><td data-l="Status">${sel}</td><td data-l="Collected">$${!nb&&st!=="NO"?fee(m):0}</td><td data-l="Earlier years unpaid">${ar?`<span style="color:var(--er)">$${ar}</span>`:"$0"}</td><td data-l="Total due">$${nb?0:(st==="NO"?fee(m):0)+ar}</td></tr>`}).join("");
- return `<div class="row">${switcher()}${yearPick()}</div>
+ return `<div class="row">${yearPick()}<span class="mu">Payment Gateway merchants only</span></div>
  <div class="grid">${k("Fees billed "+Y+" ($)",due)}${k("Collected "+Y+" ($)",got,"ok")}${k("Outstanding "+Y+" ($)",due-got,"er")}${k("Unpaid from earlier years ($)",arr,"er")}${k("Total still to collect ($)",due-got+arr,"er")}</div>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h2>Collected by month, ${Y} ($)</h2>${col(mon,"#0471AD")}</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h2>Collected by month, ${Y} ($)</h2>${col(mon,"#0471AD")}${unset?`<p class="mu" style="margin:10px 0 0">$${unset} of the $${got} collected has no month set yet, so it is not in the bars. Choose its month in the table below.</p>`:""}</div>
  <div class="card scroll"><h2>All years side by side</h2><table><tr><th>Year</th><th>Billed</th><th>Collected</th><th>Outstanding</th><th>Collected %</th></tr>${yearSummary(L).map(r=>`<tr><td><b>${r.y}</b></td><td>$${r.b}</td><td>$${r.c}</td><td>$${r.b-r.c}</td><td>${r.b?Math.round(r.c/r.b*100):0}%</td></tr>`).join("")}</table></div></div>
  <div class="row"><span class="mu">Pick the month each merchant paid. Anything left unpaid is carried into the next year as "earlier years unpaid".</span></div>
- <div class="card scroll"><h2>Annual fee by merchant, ${Y}</h2><table class="rt"><tr><th>#</th><th>System</th><th>Merchant</th><th>Annual fee</th><th>Status</th><th>Collected</th><th>Earlier years unpaid</th><th>Total due</th></tr>${rows||'<tr><td colspan="8" class="mu">No merchants.</td></tr>'}</table></div>`;
+ <div class="card scroll"><h2>Payment Gateway annual fee by merchant, ${Y}</h2><table class="rt"><tr><th>#</th><th>System</th><th>Merchant</th><th>Annual fee</th><th>Status</th><th>Collected</th><th>Earlier years unpaid</th><th>Total due</th></tr>${rows||'<tr><td colspan="8" class="mu">No merchants.</td></tr>'}</table></div>`;
 }
 function maint(){
  const L=S.merchants.filter(m=>ty(m)==="pg"),on=(m,j)=>mo(m,S.year,j);
@@ -248,7 +220,7 @@ function reg(){
   ${rows.map((m,i)=>`<tr><td>${i+1}</td><td data-l="System">${tag(ty(m)==="pg"?"PG":"POS")}</td><td data-l="Merchant"><b>${esc(m.name)}</b></td><td data-l="Terminal">${esc(m.terminal)}</td><td data-l="Account">${esc(m.account)}</td><td data-l="Merchant ID">${esc(m.mid)}</td><td data-l="City">${esc(m.city)}</td><td data-l="MCC">${esc(m.mcc)}</td><td data-l="Fee">${esc(m.fee)}</td><td data-l="Paid">${tag(m.paid)}</td><td data-l="Status">${tag(m.status)}</td>
   <td class="act">${can("edit")?`<button data-a="edit" data-id="${esc(m._id)}">Edit</button> `:""}${can("delete")?`<button class="dng" data-a="del" data-id="${esc(m._id)}">${S.confirm===m._id?"Sure?":"Delete"}</button>`:""}</td></tr>`).join("")||'<tr><td colspan="11" class="mu">No merchants yet.</td></tr>'}</table></div>`;
 }
-Object.assign(S,{year:new Date().getFullYear(),users:[],mode:"in",session:null,profile:null,err:null});
+Object.assign(S,{year:Math.min(Math.max(new Date().getFullYear(),2026),2036),users:[],mode:"in",session:null,profile:null,err:null});
 downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}};
 let sb;
 async function loadProfile(){
@@ -275,7 +247,7 @@ function adminView(){
   const hasPos=S.merchants.some(m=>ty(m)==="pos"),hasPg=S.merchants.some(m=>ty(m)==="pg");
   return `<div class="card" style="margin-bottom:12px"><h2>Pending approval</h2>${pend.map(u=>`<div class="row">${nm(u)}<button class="pri" data-a="approve" data-id="${u.id}">Approve</button><button class="dng" data-a="rm" data-id="${u.id}">${S.confirm===u.id?"Sure?":"Reject"}</button></div>`).join("")||'<span class="mu">No one is waiting.</span>'}</div>
   <h2>Users</h2>${rest.map(row).join("")}
-  ${(!hasPos||!hasPg)?`<div class="card"><h2>Import Excel data</h2>${hasPos?"":'<button class="pri" data-a="seed">Import POS (16 merchants)</button> '}${hasPg?"":'<button class="pri" data-a="seedpg">Import Payment Gateway (12 merchants)</button>'}</div>`:""}`;
+  ${(SEED.length&&(!hasPos||!hasPg))?`<div class="card"><h2>Import Excel data</h2>${hasPos?"":'<button class="pri" data-a="seed">Import POS (16 merchants)</button> '}${hasPg?"":'<button class="pri" data-a="seedpg">Import Payment Gateway (12 merchants)</button>'}</div>`:""}`;
 }
 const IC={dash:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',reg:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',mf:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',adm:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5a3.2 3.2 0 0 1 0 6M18 14.8c2 .6 3.2 2.3 3.5 5.2"/>',out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',yf:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
 const ico=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
@@ -297,7 +269,7 @@ function render(){
   const av=avail();
   if(!av.length){a.innerHTML=box("No access yet",`<p class="mu">The admin has not given you access to POS or Payment Gateway.</p>${out}`);return}
   if(S.sec==="all"?av.length<2:!av.includes(S.sec))S.sec=av.length>1?"all":av[0];
-  const tabs=[["dash","Dashboard","Dashboard"],["reg","Merchant register","Merchants"],["yf","Yearly fees","Fees"],...(sec("pg")?[["mf","PG maintenance fee","PG fees"]]:[]),...(S.admin?[["adm","Users & permissions","Users"]]:[])];
+  const tabs=[["dash","Dashboard","Dashboard"],["reg","Merchant register","Merchants"],...(sec("pg")?[["yf","PG yearly fees","Yearly"]]:[]),...(sec("pg")?[["mf","PG maintenance fee","PG fees"]]:[]),...(S.admin?[["adm","Users & permissions","Users"]]:[])];
   if(!tabs.some(t=>t[0]===S.view))S.view="dash";
   const f=document.activeElement&&document.activeElement.id==="q";
   const nm=S.profile.name||S.profile.email,cur=tabs.find(t=>t[0]===S.view);

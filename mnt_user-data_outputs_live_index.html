@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>POS &amp; Payment Gateway Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF2F7;--card:#fff;--tx:#0F1B2D;--mu:#5B6B7F;--bd:#E0E6EE;--ac:#0B6E99;--acs:rgba(11,110,153,.09);--onac:#fff;--nav:#0E2238;--navmu:#9FB2C8;--navbd:rgba(255,255,255,.09);--ok:#0F8A5F;--wa:#B7791F;--er:#C0392B;--sh:0 1px 2px rgba(15,27,45,.06);box-sizing:border-box;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A121C;--card:#111B28;--tx:#E5ECF4;--mu:#8DA0B6;--bd:#1F2E40;--ac:#4DB3E0;--acs:rgba(77,179,224,.14);--onac:#05233A;--nav:#08111B;--navmu:#8DA0B6;--ok:#3CC594;--wa:#E0B35A;--er:#EF7A6C;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A121C;--card:#111B28;--tx:#E5ECF4;--mu:#8DA0B6;--bd:#1F2E40;--ac:#4DB3E0;--acs:rgba(77,179,224,.14);--onac:#05233A;--nav:#08111B;--navmu:#8DA0B6;--ok:#3CC594;--wa:#E0B35A;--er:#EF7A6C;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 'IBM Plex Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1{font-size:22px;line-height:1.2;margin:0;font-weight:600;letter-spacing:-.01em}
+h2{font-size:14px;margin:0 0 12px;font-weight:600}
+.sec{font-size:13px;font-weight:600;color:var(--mu);margin:26px 0 12px;display:flex;align-items:center;gap:10px}.sec::after{content:"";flex:1;height:1px;background:var(--bd)}
+.mu{color:var(--mu)}
+button{font:inherit;font-weight:500;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);color:var(--onac);border-color:var(--ac)}button.pri:hover{filter:brightness(1.08)}
+button.dng{color:var(--er)}button.dng:hover{border-color:var(--er)}button:disabled{opacity:.5}
+button.wide{width:100%;padding:11px}button.link{border:0;background:none;color:var(--ac);padding:0}
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.side{background:var(--nav);color:#fff;display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 22px}.brand b{display:block;font-size:14px;font-weight:600}.brand small{display:block;color:var(--navmu);font-size:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--ac);color:var(--onac);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:none;color:var(--navmu);padding:10px 12px;border-radius:8px}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}.nav button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 #4DB3E0}
+.nav .s{display:none}.ic{width:19px;height:19px;flex:none}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:14px 6px 0;border-top:1px solid var(--navbd)}
+.av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:600;flex:none}
+.who{min-width:0;flex:1}.who b{display:block;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small{color:var(--navmu);font-size:12px}
+.ghost{border:0;background:none;color:var(--navmu);padding:6px;display:grid;place-items:center}.ghost:hover{color:#fff;border:0}
+.main{padding:28px 32px 40px;min-width:0;max-width:1180px;width:100%}.top{margin-bottom:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;box-shadow:var(--sh)}
+.kpi{padding:16px 18px;border-left:3px solid var(--ac)}.kpi span{display:block;color:var(--mu);font-size:13px}.kpi b{display:block;font-size:28px;font-weight:600;margin-top:4px;letter-spacing:-.02em;line-height:1.1}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:7px;color:var(--mu)}.seg button.on{background:var(--ac);color:var(--onac)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.row input{flex:1;min-width:180px;max-width:340px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.card.scroll{padding:0}.card.scroll h2{padding:16px 18px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mu);font-weight:600;font-size:12px}tr:last-child>td{border-bottom:0}tr:hover>td{background:var(--acs)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:500;background:rgba(91,107,127,.13);color:var(--mu)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-ACTIVE,.t-YES{color:var(--ok);background:rgba(15,138,95,.13)}.t-ONPROCES,.t-INPROGRESS{color:var(--wa);background:rgba(183,121,31,.15)}.t-INACTIVE,.t-NO{color:var(--er);background:rgba(192,57,43,.13)}
+.t-POS,.t-ADMIN{color:var(--ac);background:var(--acs)}.t-PG{color:#7C4DCC;background:rgba(124,77,204,.13)}
+label{display:block;font-size:12px;font-weight:500;color:var(--mu);margin:12px 0 5px}
+input,select{font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);width:100%}input:focus,select:focus{border-color:var(--ac)}
+dialog{border:0;border-radius:14px;background:var(--card);color:var(--tx);width:min(600px,94vw);padding:22px;box-shadow:0 20px 60px rgba(8,18,32,.35)}
+dialog::backdrop{background:rgba(8,18,32,.55)}.f{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.f label{margin-top:8px}
+.perms{display:flex;flex-wrap:wrap;gap:8px}.perms label{display:inline-flex;gap:7px;align-items:center;margin:0;padding:6px 11px;border:1px solid var(--bd);border-radius:99px;font-size:13px;color:var(--tx);cursor:pointer}
+.perms label:has(input:checked){border-color:var(--ac);background:var(--acs)}.perms input{width:auto;accent-color:var(--ac)}
+.auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.auth-art{background-color:var(--nav);background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:36px 36px;color:#fff;padding:40px 48px;display:flex;flex-direction:column;justify-content:space-between}
+.auth-art .brand{padding:0}.pitch h2{font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0 0 14px;max-width:16ch}.pitch p{color:var(--navmu);max-width:42ch;margin:0;font-size:15px}
+.auth-form{display:grid;place-items:center;padding:32px;background:var(--bg)}.fbox{width:min(380px,100%)}.fbox h1{margin-bottom:6px}.fbox p.mu{margin:0 0 8px}.fbox .wide{margin-top:18px}.sw{text-align:center;color:var(--mu);margin-top:16px}
+.msg{max-width:440px;margin:12vh auto;padding:32px;text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh)}
+.msg .logo{margin:0 auto 14px}.msg h1{margin-bottom:8px;font-size:20px}.msg p{margin:0 0 16px}
+@media (max-width:900px){.auth{grid-template-columns:1fr}.auth-art{padding:24px}.pitch{margin-top:28px}.pitch h2{font-size:24px}}
+@media (max-width:860px){
+.shell{display:block}
+.side{z-index:20;height:auto;flex-direction:row;align-items:center;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.brand{padding:0}.brand small{display:none}.me{margin:0 0 0 auto;border:0;padding:0}.who{display:none}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;background:var(--nav);border-top:1px solid var(--navbd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:2px}
+.nav button{flex:1;flex-direction:column;gap:3px;justify-content:center;align-items:center;padding:7px 4px;font-size:11px;text-align:center}
+.nav button.on{box-shadow:none;background:rgba(255,255,255,.12)}.nav .l{display:none}.nav .s{display:inline}
+.main{padding:18px 14px calc(88px + env(safe-area-inset-bottom,0px))}h1{font-size:20px}}
+@media (max-width:700px){
+.rt tr:first-child{display:none}.rt,.rt tbody{display:block}
+.rt tr{display:block;margin:10px;padding:8px 6px;border:1px solid var(--bd);border-radius:10px}
+.rt td{display:flex;justify-content:space-between;gap:14px;border:0;padding:5px 8px;white-space:normal;text-align:right}
+.rt td::before{content:attr(data-l);color:var(--mu);text-align:left;flex:none}
+.rt td:first-child{display:none}.rt td.act{justify-content:flex-end;gap:8px;padding-top:10px}.rt td.act::before{content:none}.rt tr:hover>td{background:none}
+.f{grid-template-columns:1fr}dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:92vh}
+.grid{grid-template-columns:1fr 1fr}.kpi b{font-size:22px}.row input{max-width:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="msg mu">Loading…</div></div>
+<dialog id="dlg"></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== 1. PASTE YOUR SUPABASE DETAILS HERE (Project Settings > API) ===== */
+const SUPABASE_URL="https://iuhgzedhbxavdtebncgl.supabase.co",SUPABASE_KEY="sb_publishable_MXvwu6qSksE3C5-0f43Inw_CKT6ax_K";
+/* ======================================================================= */
+const SEED=[
+["HOLIDAY HOTEL RECEPTION","POS10001","37189355","MER10001","AFGOYE ROAD","MOGADISHU","7011","150","YES","ACTIVE"],
+["HOLIDAY HOTEL RESTAURANT BUFFET","POS10002","37189355","MER10002","AFGOYE ROAD","MOGADISHU","7011","150","YES","ACTIVE"],
+["HOLIDAY HOTEL CASHIER ONE","POS10003","37189355","MER10003","AFGOYE ROAD","MOGADISHU","7011","150","YES","ACTIVE"],
+["HOLIDAY HOTEL CASHIER TWO","POS10004","37189355","MER10004","AFGOYE ROAD","MOGADISHU","7011","200","YES","ACTIVE"],
+["NOBAL POINT HOTEL","POS10005","35232688","NOBAL12345","AIRPORT ROAD","MOGADISHU","7011","FREE PROMO","NO","ACTIVE"],
+["CITY ZONE TRAVEL AGENCY","POS10006","37228681","CITYZONE12345","KISMAYO","KISMAYO","4722","200","YES","INACTIVE"],
+["JOWHARA INTERNATIONAL HOTEL","POS10007","32708287","JOWHARA12345","AIRPORT ROAD","MOGADISHU","7011","170","YES","ACTIVE"],
+["OZDELIK","POS10008","35215286","OZDELIK12345","AFGOYE ROAD","MOGADISHU","5651","150","YES","ACTIVE"],
+["ALTINYILDIZ AC&CO","POS10009","35215330","ALTINYILDIZ12345","AFGOYE ROAD","MOGADISHU","5611","150","YES","ACTIVE"],
+["JOWHARA INTERNATIONAL HOTEL (ONE)","POS10010","33980052","JOWHARAINT12345","AFGOYE ROAD","MOGADISHU","7011","170","YES","ONPROCES"],
+["FEEFO FOODS LIMITED","POS10011","34760403","FEETO12345","","","","150","YES","ONPROCES"],
+["FEETO FOOD LIMITED","POS10012","34760403","FEETO12345","","","7211","150","YES","ONPROCES"],
+["LIKENEW SAMRT LAUNDRY","POS10013","34641273","LIKENEW123456","","","","150","YES","ONPROCES"],
+["LIKENEW SAMRT LAUNDRY","POS10014","34641273","LIKENEW123456","","","","150","YES","ONPROCES"],
+["ESPRESSOLAB","POS10015","38696515","ESPERESO12345","AFGOYE ROAD","MOGADISHU","5812","FREE","NO","ACTIVE"],
+["BARAKO MARKET","POS10016","37267757","BARAKO12345","AIRPORT ROAD","MOGADISHU","5411","150","NO","ONPROCES"]];
+const KEYS=["name","terminal","account","mid","street","city","mcc","fee","paid","status"];
+const LABEL=["Merchant name","Terminal ID","Account number","Merchant ID","Street","City","MCC","Onboarding fee","Paid","Status"];
+const PERMS=[["pos","POS system"],["pg","Payment Gateway"],["view","View data"],["add","Add"],["edit","Edit"],["delete","Delete"],["export","Export CSV"]];
+const MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],MFEE=25;
+const SEED_PG=[
+["waxkabaro Academy int","TID00001","38415427","MIDWXBAC","AFGOYE ROAD","MOGADISHU","8299","50","YES","ACTIVE"],
+["BIXI (EDIR)","TID00002","37422767","MIDEDIR","AFGOYE ROAD","MOGADISHU","4829","50","YES","ACTIVE"],
+["SAFARI HOTELS AND RESORTS","TID00003","37486650","MIDHSR01","Safari road, Borama","BORAMA","7011","50","","ACTIVE"],
+["Telesom Company","TID00004","37486650","MIDTC01","Bridge Road, Hargeisa","HERGEISE","4814","50","","ACTIVE"],
+["BARAKO HYPERMARKET","TID00005","35886088","MIDBHM88","AFGOYE ROAD","MOGADISHU","5411","50","NO","ACTIVE"],
+["SMART INSTITUTE FOR TRAINING AND CONSULT","TID00006","38484251","SITCO4251","AFGOYE ROAD","MOGADISHU","8299","50","NO","ACTIVE"],
+["HOLIDAY RESORT HOTEL AND RESTAURENT","TID00007","37189355","HOLIDAYH","SAHAL TERMINAL AREA","MOGADISHU","7011","50","YES","ACTIVE"],
+["SOMALI ONLINE MARKET SERVICES","TID00008","32972474","SOOMAR","MAKA AL MUKARAMA","MOGADISHU","5411","50","YES","ACTIVE"],
+["YIKSI LTD","TID00009","37570172","YIKSI0001","AFGOYE ROAD","MOGADISHU","6050","100","YES","ACTIVE"],
+["NOBAL POINT HOTEL","TID00010","35232688","NOBALPG123","AIRPORT ROAD","MOGADISHU","7011","100","YES","ACTIVE"],
+["DOOGSAN TRAVEL AGENCY","TID00011","34395038","DOOGSAN123","AFGOYE ROAD","MOGADISHU","4722","100","YES","INPROGRESS"],
+["BIRIQ STORE","TID00012","38695533","BIRIQ12345","AFGOYE ROAD","MOGADISHU","","50","YES","ACTIVE"]];
+const ty=m=>m.type||"pos";
+const LEGACY_YEAR=2026;
+const mo=(m,y,j)=>{const c=m.maint||{};return c[y+"-"+j]==="YES"||(y===LEGACY_YEAR&&c[j]==="YES")};
+const yrs=()=>Array.from({length:11},(_,i)=>2026+i);
+const yearPick=()=>`<span style="display:inline-flex;align-items:center;gap:8px"><b>Year</b><select id="yr" style="width:auto">${yrs().map(y=>`<option ${y===S.year?"selected":""}>${y}</option>`).join("")}</select></span>`;
+const NOWY=new Date().getFullYear();
+const startYear=m=>{const y=new Date(m.created_at).getFullYear();return y>2000?y:LEGACY_YEAR};
+const feeState=(m,y)=>{const v=(m.maint||{})["f-"+y];if(v!==undefined)return v;return y===LEGACY_YEAR&&m.paid==="YES"?"-":"NO"};
+const feeOn=(m,y)=>feeState(m,y)!=="NO";
+const arrears=(m,y)=>{let s=0;for(let k=startYear(m);k<y;k++)if(!feeOn(m,k))s+=fee(m);return s};
+const yearSummary=L=>{const out=[],y0=Math.min(NOWY,S.year,...L.map(startYear)),y1=Math.max(NOWY,S.year);for(let y=y0;y<=y1;y++){const b=L.filter(m=>y>=startYear(m));out.push({y,n:b.length,b:b.reduce((s,m)=>s+fee(m),0),c:b.filter(m=>feeOn(m,y)).reduce((s,m)=>s+fee(m),0)})}return out};
+const sec=k=>S.admin||(S.perms.pos===undefined&&S.perms.pg===undefined?k==="pos":!!S.perms[k]);
+const avail=()=>["pos","pg"].filter(sec);
+const scope=()=>S.merchants.filter(m=>sec(ty(m))&&(S.sec==="all"||ty(m)===S.sec));
+const switcher=()=>avail().length>1?'<div class="seg">'+[["all","Both"],["pos","POS"],["pg","Payment Gateway"]].map(([k,l])=>`<button data-s="${k}" class="${S.sec===k?"on":""}">${l}</button>`).join("")+'</div>':"";
+const S={view:"dash",merchants:[],members:{},signups:{},q:"",admin:false,me:null,perms:{},ready:false,names:{},confirm:null};
+let db,user,downloads;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fee=m=>Number(m.fee)||0;
+const can=p=>S.admin||!!S.perms[p];
+const tag=v=>`<span class="tag t-${esc(String(v).trim())}">${esc(v||"—")}</span>`;
+const count=(arr,f)=>{const o={};arr.forEach(m=>{const k=(f(m)||"NOT SET").trim();o[k]=(o[k]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+const bars=(rows,total)=>rows.map(([k,n])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${Math.round(n/Math.max(total,1)*100)}%"></i><em>${n}</em></div>`).join("");
+
+const T=(x,y,t,a="middle",s=11)=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--mu);font-size:${s}px">${esc(t)}</text>`;
+const svgW=(b,h=210)=>`<svg viewBox="0 0 320 ${h}" style="width:100%;height:auto" role="img">${b}</svg>`;
+const cut=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
+function pie(y,n){const tot=y+n;if(!tot)return svgW(T(160,105,"No data"));
+ const cx=90,cy=105,r=80,p=a=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];
+ const sl=(a0,a1,c)=>{const [x0,y0]=p(a0),[x1,y1]=p(a1);return `<path d="M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}Z" fill="${c}"/>`};
+ let s;if(!n||!y)s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${y?"#2E9E5B":"#D9534F"}"/>`;else{const a=y/tot*2*Math.PI;s=sl(0,a,"#2E9E5B")+sl(a,2*Math.PI,"#D9534F")}
+ const lg=(yy,c,t)=>`<rect x="190" y="${yy-10}" width="12" height="12" rx="2" fill="${c}"/>${T(208,yy,t,"start",12)}`;
+ return svgW(s+lg(95,"#2E9E5B",`YES ${y} (${Math.round(y/tot*100)}%)`)+lg(120,"#D9534F",`NO ${n} (${Math.round(n/tot*100)}%)`));}
+function col(rows,c){if(!rows.length)return svgW(T(160,105,"No data"));
+ const max=Math.max(...rows.map(r=>r[1]),1),sl=290/rows.length,bw=Math.min(56,sl*.6);
+ return svgW(`<line x1="20" y1="170" x2="310" y2="170" style="stroke:var(--bd)"/>`+rows.map(([k,v],i)=>{const h=v/max*135,x=20+sl*i+(sl-bw)/2;
+  return `<rect x="${x}" y="${170-h}" width="${bw}" height="${h}" rx="3" fill="${c}"/>${T(x+bw/2,164-h,v,"middle",12)}${T(x+bw/2,188,cut(k,11))}`}).join(""));}
+function hbar(rows,c){if(!rows.length)return svgW(T(160,60,"No unpaid merchants"),120);
+ const max=Math.max(...rows.map(r=>r[1]),1),h=rows.length*26+10;
+ return svgW(rows.map(([k,v],i)=>{const y=8+i*26,w=v/max*130;
+  return `${T(118,y+13,cut(k,20),"end")}<rect x="124" y="${y}" width="${Math.max(w,2)}" height="16" rx="3" fill="${c}"/>${T(130+w,y+13,"$"+v,"start",12)}`}).join(""),h);}
+function xlsxData(){
+ const m=scope(),unp=m.filter(x=>x.paid!=="YES"),paid=m.length-unp.length,tot=unp.reduce((a,x)=>a+fee(x),0);
+ const city=count(m.filter(x=>x.city&&x.city.trim()),x=>x.city);
+ const stt=["ACTIVE","ONPROCES","INACTIVE","NOT SET"].map(k=>[k,m.filter(x=>(x.status||"NOT SET").trim()===k).length]);
+ const d=[["MERCHANT DASHBOARD"],["ELECTRONIC BANKING"],[],["KEY NUMBERS"],["Total Merchants",m.length],["Onboarding Fees ($)",m.reduce((a,x)=>a+fee(x),0)],["Fees Paid (YES)",paid],["Fees Not Paid (NO)",unp.length],[],["PAID STATUS"],["Paid","Merchants"],["YES",paid],["NO",unp.length],[],["MERCHANTS BY CITY"],["City","Merchants"],...city,[],["MERCHANT STATUS"],["Status","Merchants"],...stt,[],["ONBOARDING FEE - MERCHANTS NOT PAID (NO)"],["Merchant","Fee ($)","City","Status"],...unp.map(x=>[x.name,fee(x),x.city||"",x.status||""]),["TOTAL NOT PAID",tot,unp.length+" merchants"]];
+ const r=[["NO","SYSTEM",...LABEL],...m.map((x,i)=>[i+1,ty(x)==="pg"?"PG":"POS",...KEYS.map(k=>k==="fee"&&x.fee!==""&&!isNaN(Number(x.fee))?Number(x.fee):(x[k]||""))])];
+ const wb=XLSX.utils.book_new(),a=XLSX.utils.aoa_to_sheet(d),b=XLSX.utils.aoa_to_sheet(r);
+ a["!cols"]=[{wch:42},{wch:14},{wch:14},{wch:12}];
+ b["!cols"]=[{wch:5},{wch:34},{wch:12},{wch:14},{wch:18},{wch:16},{wch:12},{wch:8},{wch:14},{wch:8},{wch:12}];
+ XLSX.utils.book_append_sheet(wb,a,"Dashboard");XLSX.utils.book_append_sheet(wb,b,"Merchant Register");
+ const pgl=m.filter(x=>ty(x)==="pg");if(pgl.length){const mq=(x,j)=>mo(x,S.year,j);const c=XLSX.utils.aoa_to_sheet([["NO","MERCHANT","TERMINAL ID",...MONTHS,"MONTHS PAID","COLLECTED ($)","BALANCE ($)"],...pgl.map((x,i)=>{const n=MONTHS.filter((_,j)=>mq(x,j)).length;return [i+1,x.name,x.terminal,...MONTHS.map((_,j)=>mq(x,j)?"YES":"NO"),n,n*MFEE,(12-n)*MFEE]})]);c["!cols"]=[{wch:5},{wch:34},{wch:12}];XLSX.utils.book_append_sheet(wb,c,"PG Maintenance "+S.year)}
+if(m.some(x=>ty(x)==="pg")){const pgm=m.filter(x=>ty(x)==="pg"),Y=S.year,rowsY=pgm.map((x,i)=>{const st=feeState(x,Y),nb=Y<startYear(x),ar=nb?0:arrears(x,Y);return [i+1,ty(x)==="pg"?"PG":"POS",x.name,nb?0:fee(x),nb?"NOT BILLED":st==="NO"?"UNPAID":st==="-"?"PAID":"PAID - "+MONTHS[+st],!nb&&st!=="NO"?fee(x):0,ar,nb?0:(st==="NO"?fee(x):0)+ar]});
+ const sh=XLSX.utils.aoa_to_sheet([["NO","SYSTEM","MERCHANT","ANNUAL FEE ($)","STATUS","COLLECTED ($)","EARLIER YEARS UNPAID ($)","TOTAL DUE ($)"],...rowsY]);sh["!cols"]=[{wch:5},{wch:8},{wch:34},{wch:14},{wch:16},{wch:14},{wch:24},{wch:14}];XLSX.utils.book_append_sheet(wb,sh,"Yearly Fees "+Y);
+ const s2=XLSX.utils.aoa_to_sheet([["YEAR","MERCHANTS BILLED","BILLED ($)","COLLECTED ($)","OUTSTANDING ($)","COLLECTED %"],...yearSummary(pgm).map(q=>[q.y,q.n,q.b,q.c,q.b-q.c,q.b?Math.round(q.c/q.b*100)+"%":"-"])]);s2["!cols"]=[{wch:8},{wch:18},{wch:12},{wch:14},{wch:16},{wch:14}];XLSX.utils.book_append_sheet(wb,s2,"Yearly Summary");}
+ return XLSX.write(wb,{type:"array",bookType:"xlsx"});
+}
+const xbtn=()=>can("export")&&downloads?'<button class="pri" data-a="xlsx">⬇ Export to Excel</button>':"";
+function dashPos(m){
+  const paid=m.filter(x=>x.paid==="YES"),unp=m.filter(x=>x.paid!=="YES");
+  const city=count(m.filter(x=>x.city&&x.city.trim()),x=>x.city),st=count(m,x=>x.status);
+  return `<div class="grid">
+  <div class="card kpi"><span>Total merchants</span><b>${m.length}</b></div>
+  <div class="card kpi"><span>Onboarding fees ($)</span><b>${m.reduce((a,x)=>a+fee(x),0).toLocaleString()}</b></div>
+  <div class="card kpi"><span>Fees paid (YES)</span><b style="color:var(--ok)">${paid.length}</b></div>
+  <div class="card kpi"><span>Fees not paid (NO)</span><b style="color:var(--er)">${unp.length}</b></div></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <div class="card"><h2>Onboarding fee paid vs not paid</h2>${pie(paid.length,unp.length)}</div>
+  <div class="card"><h2>Merchants by city</h2>${col(city,"#0471AD")}</div>
+  <div class="card"><h2>Merchants by status</h2>${col(["ACTIVE","ONPROCES","INACTIVE","NOT SET"].map(k=>[k,m.filter(x=>(x.status||"NOT SET").trim()===k).length]),"#F0A030")}</div>
+  <div class="card"><h2>Unpaid onboarding fee per merchant ($)</h2>${hbar(unp.map(x=>[x.name,fee(x)]),"#D9534F")}</div></div>
+  <div class="card"><h2>Onboarding fee: merchants not paid</h2><div class="scroll"><table><tr><th>Merchant</th><th>Fee ($)</th><th>City</th><th>Status</th></tr>
+  ${unp.map(x=>`<tr><td>${esc(x.name)}</td><td>${fee(x)}</td><td>${esc(x.city)}</td><td>${tag(x.status)}</td></tr>`).join("")||'<tr><td colspan="4" class="mu">Everyone has paid.</td></tr>'}
+  <tr><th>Total not paid</th><th>${unp.reduce((a,x)=>a+fee(x),0)}</th><th colspan="2">${unp.length} merchants</th></tr></table></div></div>`;
+}
+function dashPg(m){
+ const paid=m.filter(x=>x.paid==="YES"),unp=m.length-paid.length,sum=a=>a.reduce((s,x)=>s+fee(x),0);
+ const Y=S.year,np=x=>MONTHS.filter((_,j)=>mo(x,Y,j)).length;
+ const mc=m.reduce((s,x)=>s+np(x),0)*MFEE,mb=m.length*12*MFEE-mc;
+ const k=(l,v,c)=>`<div class="card kpi"><span>${l}</span><b${c?` style="color:var(--${c})"`:""}>${v}</b></div>`;
+ const ST=["ACTIVE","ONPROCES","INACTIVE"],sv=x=>(x.status||"").trim();
+ const stt=[...ST.map(s=>[s,m.filter(x=>sv(x)===s).length]),["NOT SET",m.filter(x=>!ST.includes(sv(x))).length]];
+ const cc=(t,s)=>`<div class="card"><h2>${t}</h2>${s}</div>`;
+ return `<div class="grid">${k("Total merchants",m.length)}${k("Onboarding billed ($)",sum(m))}${k("Onboarding collected ($)",sum(paid),"ok")}${k("Onboarding outstanding ($)",sum(m)-sum(paid),"er")}${k("Maintenance collected "+Y+" ($)",mc,"ok")}${k("Maintenance balance "+Y+" ($)",mb,"er")}</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${cc("Onboarding fee paid vs not paid",pie(paid.length,unp))}${cc("Merchants by city",col(count(m.filter(x=>(x.city||"").trim()),x=>x.city),"#0471AD"))}${cc("Merchants by MCC",col(count(m,x=>String(x.mcc||"").trim()),"#6F42C1"))}${cc("Merchant status",col(stt,"#F0A030"))}${cc("Monthly maintenance collected "+Y+" ($)",col(MONTHS.map((n,j)=>[n,m.filter(x=>mo(x,Y,j)).length*MFEE]),"#2E9E5B"))}</div>`;
+}
+function dashMain(){
+ const L=scope(),h2=t=>`<h3 class="sec">${t}</h3>`;
+ let h=`<div class="row">${switcher()}${S.sec!=="pos"&&sec("pg")?yearPick():""}${xbtn()}</div>`;
+ if(S.sec==="all"){const p=L.filter(x=>x.paid==="YES");h+=`<div class="grid"><div class="card kpi"><span>All merchants</span><b>${L.length}</b></div><div class="card kpi"><span>Total onboarding fees ($)</span><b>${L.reduce((a,x)=>a+fee(x),0).toLocaleString()}</b></div><div class="card kpi"><span>Fees paid</span><b style="color:var(--ok)">${p.length}</b></div><div class="card kpi"><span>Fees not paid</span><b style="color:var(--er)">${L.length-p.length}</b></div></div>`}
+ if(S.sec!=="pg"&&sec("pos"))h+=h2("POS MERCHANTS")+dashPos(L.filter(x=>ty(x)==="pos"));
+ if(S.sec!=="pos"&&sec("pg"))h+=h2("PAYMENT GATEWAY MERCHANTS")+dashPg(L.filter(x=>ty(x)==="pg"));
+ return h;
+}
+function yearly(){
+ const Y=S.year,L=S.merchants.filter(m=>ty(m)==="pg"&&sec("pg")),billed=L.filter(m=>Y>=startYear(m)),sum=a=>a.reduce((s,m)=>s+fee(m),0);
+ const due=sum(billed),got=sum(billed.filter(m=>feeOn(m,Y))),arr=billed.reduce((s,m)=>s+arrears(m,Y),0);
+ const k=(l,v,c)=>`<div class="card kpi"><span>${l}</span><b${c?` style="color:var(--${c})"`:""}>${v}</b></div>`;
+ const mon=MONTHS.map((n,j)=>[n,sum(billed.filter(m=>feeState(m,Y)===String(j)))]),unset=sum(billed.filter(m=>feeState(m,Y)==="-"));
+ const rows=L.map((m,i)=>{const st=feeState(m,Y),nb=Y<startYear(m),ar=nb?0:arrears(m,Y);
+  const sel=nb?'<span class="mu">Not billed yet</span>':can("edit")?`<select data-yf="${esc(m._id)}" style="width:auto"><option value="NO" ${st==="NO"?"selected":""}>Unpaid</option>${st==="-"?'<option value="-" selected>Paid (month not set)</option>':""}${MONTHS.map((n,j)=>`<option value="${j}" ${st===String(j)?"selected":""}>Paid · ${n}</option>`).join("")}</select>`:tag(st==="NO"?"NO":"YES");
+  return `<tr><td>${i+1}</td><td data-l="System">${tag(ty(m)==="pg"?"PG":"POS")}</td><td data-l="Merchant"><b>${esc(m.name)}</b></td><td data-l="Annual fee">${nb?"—":"$"+fee(m)}</td><td data-l="Status">${sel}</td><td data-l="Collected">$${!nb&&st!=="NO"?fee(m):0}</td><td data-l="Earlier years unpaid">${ar?`<span style="color:var(--er)">$${ar}</span>`:"$0"}</td><td data-l="Total due">$${nb?0:(st==="NO"?fee(m):0)+ar}</td></tr>`}).join("");
+ return `<div class="row">${yearPick()}<span class="mu">Payment Gateway merchants only</span></div>
+ <div class="grid">${k("Fees billed "+Y+" ($)",due)}${k("Collected "+Y+" ($)",got,"ok")}${k("Outstanding "+Y+" ($)",due-got,"er")}${k("Unpaid from earlier years ($)",arr,"er")}${k("Total still to collect ($)",due-got+arr,"er")}</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h2>Collected by month, ${Y} ($)</h2>${col(mon,"#0471AD")}${unset?`<p class="mu" style="margin:10px 0 0">$${unset} of the $${got} collected has no month set yet, so it is not in the bars. Choose its month in the table below.</p>`:""}</div>
+ <div class="card scroll"><h2>All years side by side</h2><table><tr><th>Year</th><th>Billed</th><th>Collected</th><th>Outstanding</th><th>Collected %</th></tr>${yearSummary(L).map(r=>`<tr><td><b>${r.y}</b></td><td>$${r.b}</td><td>$${r.c}</td><td>$${r.b-r.c}</td><td>${r.b?Math.round(r.c/r.b*100):0}%</td></tr>`).join("")}</table></div></div>
+ <div class="row"><span class="mu">Pick the month each merchant paid. Anything left unpaid is carried into the next year as "earlier years unpaid".</span></div>
+ <div class="card scroll"><h2>Payment Gateway annual fee by merchant, ${Y}</h2><table class="rt"><tr><th>#</th><th>System</th><th>Merchant</th><th>Annual fee</th><th>Status</th><th>Collected</th><th>Earlier years unpaid</th><th>Total due</th></tr>${rows||'<tr><td colspan="8" class="mu">No merchants.</td></tr>'}</table></div>`;
+}
+function maint(){
+ const L=S.merchants.filter(m=>ty(m)==="pg"),on=(m,j)=>mo(m,S.year,j);
+ return `<div class="row">${yearPick()}<span class="mu">Choose a year, then click a month to mark it paid or unpaid.</span></div><div class="card scroll"><h2>Payment Gateway monthly maintenance fee, ${S.year} ($${MFEE} per month)</h2><table><tr><th>#</th><th>Merchant</th>${MONTHS.map(x=>`<th>${x}</th>`).join("")}<th>Paid</th><th>Collected</th><th>Balance</th></tr>
+ ${L.map((m,i)=>{const n=MONTHS.filter((_,j)=>on(m,j)).length;return `<tr><td>${i+1}</td><td>${esc(m.name)}</td>${MONTHS.map((_,j)=>{const t=tag(on(m,j)?"YES":"NO");return `<td>${can("edit")?`<button style="padding:2px 4px" data-a="mf" data-id="${esc(m._id)}" data-m="${j}">${t}</button>`:t}</td>`}).join("")}<td>${n}</td><td>$${n*MFEE}</td><td>$${(12-n)*MFEE}</td></tr>`}).join("")||'<tr><td colspan="17" class="mu">No payment gateway merchants yet.</td></tr>'}
+ <tr><th colspan="2">TOTAL (YES count)</th>${MONTHS.map((_,j)=>`<th>${L.filter(m=>on(m,j)).length}</th>`).join("")}<th>${L.reduce((s,m)=>s+MONTHS.filter((_,j)=>on(m,j)).length,0)}</th><th>$${L.reduce((s,m)=>s+MONTHS.filter((_,j)=>on(m,j)).length,0)*MFEE}</th><th></th></tr></table></div>`;
+}
+function reg(){
+  const q=S.q.toLowerCase(),rows=scope().filter(m=>!q||KEYS.some(k=>String(m[k]||"").toLowerCase().includes(q)));
+  return `<div class="row">${switcher()}</div><div class="row"><input id="q" placeholder="Search merchants…" value="${esc(S.q)}">
+  ${can("add")?'<button class="pri" data-a="add">+ Add merchant</button>':""}${xbtn()}${can("export")?'<button data-a="csv">Export CSV</button>':""}</div>
+  <div class="card scroll"><table class="rt"><tr><th>#</th><th>System</th><th>Merchant</th><th>Terminal</th><th>Account</th><th>Merchant ID</th><th>City</th><th>MCC</th><th>Fee</th><th>Paid</th><th>Status</th><th></th></tr>
+  ${rows.map((m,i)=>`<tr><td>${i+1}</td><td data-l="System">${tag(ty(m)==="pg"?"PG":"POS")}</td><td data-l="Merchant"><b>${esc(m.name)}</b></td><td data-l="Terminal">${esc(m.terminal)}</td><td data-l="Account">${esc(m.account)}</td><td data-l="Merchant ID">${esc(m.mid)}</td><td data-l="City">${esc(m.city)}</td><td data-l="MCC">${esc(m.mcc)}</td><td data-l="Fee">${esc(m.fee)}</td><td data-l="Paid">${tag(m.paid)}</td><td data-l="Status">${tag(m.status)}</td>
+  <td class="act">${can("edit")?`<button data-a="edit" data-id="${esc(m._id)}">Edit</button> `:""}${can("delete")?`<button class="dng" data-a="del" data-id="${esc(m._id)}">${S.confirm===m._id?"Sure?":"Delete"}</button>`:""}</td></tr>`).join("")||'<tr><td colspan="11" class="mu">No merchants yet.</td></tr>'}</table></div>`;
+}
+Object.assign(S,{year:Math.min(Math.max(new Date().getFullYear(),2026),2036),users:[],mode:"in",session:null,profile:null,err:null});
+downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}};
+let sb;
+async function loadProfile(){
+  const {data:{session}}=await sb.auth.getSession();S.session=session;S.profile=null;S.admin=false;S.perms={};
+  if(!session)return;
+  const {data}=await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
+  S.profile=data;
+  if(data&&data.status==="active"){S.admin=data.role==="admin";S.perms=data.perms||{}}
+}
+async function loadData(){
+  if(!S.profile||S.profile.status!=="active")return;
+  const {data}=await sb.from("merchants").select("*").order("terminal");
+  S.merchants=(data||[]).map(r=>({...r,_id:r.id}));
+  if(S.admin){const {data:u}=await sb.from("profiles").select("*").order("created_at");S.users=u||[]}
+}
+async function refresh(){await loadProfile();await loadData();S.ready=true;render()}
+function adminView(){
+  const pend=S.users.filter(u=>u.status==="pending"),rest=S.users.filter(u=>u.status!=="pending");
+  const nm=u=>`<b>${esc(u.name||u.email)}</b> <span class="mu">${esc(u.email)}</span>`;
+  const row=u=>{const p=u.role==="admin"?{pos:1,pg:1,add:1,edit:1,delete:1,export:1}:(u.perms||{}),me=u.id===S.profile.id,on=u.status==="active";
+   return `<div class="card" style="margin-bottom:8px">${nm(u)} ${tag(u.role==="admin"?"ADMIN":"USER")} ${tag(on?"ACTIVE":"INACTIVE")}
+   <div class="perms" style="margin:8px 0">${PERMS.map(([k,l])=>`<label><input type="checkbox" data-u="${u.id}" data-p="${k}" ${p[k]?"checked":""} ${u.role==="admin"?"disabled":""}> ${l}</label>`).join("")}</div>
+   ${me?'<span class="mu">This is you</span>':`<button data-a="role" data-id="${u.id}">${u.role==="admin"?"Make normal user":"Make admin"}</button> <button data-a="${on?"disable":"enable"}" data-id="${u.id}">${on?"Disable":"Enable"}</button> <button class="dng" data-a="rm" data-id="${u.id}">${S.confirm===u.id?"Sure?":"Remove"}</button>`}</div>`};
+  const hasPos=S.merchants.some(m=>ty(m)==="pos"),hasPg=S.merchants.some(m=>ty(m)==="pg");
+  return `<div class="card" style="margin-bottom:12px"><h2>Pending approval</h2>${pend.map(u=>`<div class="row">${nm(u)}<button class="pri" data-a="approve" data-id="${u.id}">Approve</button><button class="dng" data-a="rm" data-id="${u.id}">${S.confirm===u.id?"Sure?":"Reject"}</button></div>`).join("")||'<span class="mu">No one is waiting.</span>'}</div>
+  <h2>Users</h2>${rest.map(row).join("")}
+  ${(!hasPos||!hasPg)?`<div class="card"><h2>Import Excel data</h2>${hasPos?"":'<button class="pri" data-a="seed">Import POS (16 merchants)</button> '}${hasPg?"":'<button class="pri" data-a="seedpg">Import Payment Gateway (12 merchants)</button>'}</div>`:""}`;
+}
+const IC={dash:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',reg:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',mf:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',adm:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5a3.2 3.2 0 0 1 0 6M18 14.8c2 .6 3.2 2.3 3.5 5.2"/>',out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',yf:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+const ico=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const box=(h,extra="")=>`<div class="msg"><span class="logo">EB</span><h1>${h}</h1>${extra}</div>`;
+function render(){
+  const a=$("#app"),err=S.err?`<p style="color:var(--er)">${esc(S.err)}</p>`:"";
+  if(SUPABASE_URL.startsWith("PASTE")){a.innerHTML=box("Setup needed",'<p class="mu">Paste your Supabase URL and anon key at the top of the script, then reload.</p>');return}
+  if(!S.ready){a.innerHTML='<div class="msg mu">Loading…</div>';return}
+  const out='<button data-a="out">Sign out</button>';
+  if(!S.session){const up=S.mode==="up";
+    a.innerHTML=`<div class="auth"><section class="auth-art"><div class="brand"><span class="logo">EB</span><div><b>Electronic Banking</b><small>Merchant operations</small></div></div><div class="pitch"><h2>Every merchant, fee and terminal in one place.</h2><p>Track POS and Payment Gateway merchants, onboarding payments and monthly maintenance fees.</p></div></section>
+    <section class="auth-form"><div class="fbox"><h1>${up?"Create your account":"Welcome back"}</h1><p class="mu">${up?"An admin approves new accounts before they can see data.":"Sign in to continue."}</p>
+    ${up?'<label for="nm">Full name</label><input id="nm" autocomplete="name">':""}<label for="em">Email</label><input id="em" type="email" autocomplete="email"><label for="pw">Password</label><input id="pw" type="password" autocomplete="${up?"new-password":"current-password"}">${err}
+    <button class="pri wide" data-a="${up?"signup":"login"}">${up?"Create account":"Sign in"}</button><p class="sw">${up?"Already registered?":"New here?"} <button class="link" data-a="mode">${up?"Sign in":"Create an account"}</button></p></div></section></div>`;return}
+  const st=S.profile&&S.profile.status;
+  if(!S.profile){a.innerHTML=box("Account removed",`<p class="mu">An admin removed this account.</p>${out}`);return}
+  if(st==="pending"){a.innerHTML=box("Waiting for approval",`<p class="mu">Your account was created. An admin must approve it before you can see data.</p>${out}`);return}
+  if(st==="disabled"){a.innerHTML=box("Account disabled",`<p class="mu">Please contact the admin.</p>${out}`);return}
+  const av=avail();
+  if(!av.length){a.innerHTML=box("No access yet",`<p class="mu">The admin has not given you access to POS or Payment Gateway.</p>${out}`);return}
+  if(S.sec==="all"?av.length<2:!av.includes(S.sec))S.sec=av.length>1?"all":av[0];
+  const tabs=[["dash","Dashboard","Dashboard"],["reg","Merchant register","Merchants"],...(sec("pg")?[["yf","PG yearly fees","Yearly"]]:[]),...(sec("pg")?[["mf","PG maintenance fee","PG fees"]]:[]),...(S.admin?[["adm","Users & permissions","Users"]]:[])];
+  if(!tabs.some(t=>t[0]===S.view))S.view="dash";
+  const f=document.activeElement&&document.activeElement.id==="q";
+  const nm=S.profile.name||S.profile.email,cur=tabs.find(t=>t[0]===S.view);
+  a.innerHTML=`<div class="shell"><aside class="side"><div class="brand"><span class="logo">EB</span><div><b>Electronic Banking</b><small>Merchant operations</small></div></div>
+  <nav class="nav">${tabs.map(([k,l,sh])=>`<button class="${S.view===k?"on":""}" data-v="${k}">${ico(k)}<span class="l">${l}</span><span class="s">${sh}</span></button>`).join("")}</nav>
+  <div class="me"><span class="av">${esc(nm.trim().charAt(0).toUpperCase())}</span><div class="who"><b>${esc(nm)}</b><small>${S.admin?"Administrator":"User"}</small></div><button class="ghost" data-a="out" title="Sign out" aria-label="Sign out">${ico("out")}</button></div></aside>
+  <main class="main"><div class="top"><h1>${esc(cur[1])}</h1></div>${err}
+  ${S.view==="dash"?dashMain():S.view==="reg"?reg():S.view==="yf"?yearly():S.view==="mf"?maint():adminView()}</main></div>`;
+  if(f){const q=$("#q");q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+}
+function openForm(m){
+  const d=$("#dlg"),v=m||{paid:"YES",status:"ACTIVE"};
+  d.innerHTML=`<h2>${m?"Edit":"Add"} merchant</h2><div class="f"><div><label>System</label><select name="type">${avail().map(a=>`<option value="${a}" ${(m?ty(m):S.sec!=="all"?S.sec:avail()[0])===a?"selected":""}>${a==="pg"?"Payment Gateway":"POS"}</option>`).join("")}</select></div>${KEYS.map((k,i)=>{
+   const opts=k==="paid"?["YES","NO"]:k==="status"?["ACTIVE","ONPROCES","INACTIVE"]:null;
+   return `<div><label>${LABEL[i]}</label>${opts?`<select name="${k}">${opts.map(o=>`<option ${v[k]===o?"selected":""}>${o}</option>`).join("")}</select>`:`<input name="${k}" value="${esc(v[k]||"")}">`}</div>`}).join("")}</div>
+  <div class="row" style="margin-top:14px;justify-content:flex-end"><button data-x="c">Cancel</button><button class="pri" data-x="s">Save</button></div>`;
+  d.onclick=async e=>{const x=e.target.dataset.x;if(x==="c")d.close();
+    if(x==="s"){const o={};d.querySelectorAll("[name]").forEach(el=>o[el.name]=el.value.trim().toUpperCase());
+      o.terminal=o.terminal||"";o.type=(o.type||"pos").toLowerCase();if(!o.name)return;
+      const r=m?await sb.from("merchants").update(o).eq("id",m._id):await sb.from("merchants").insert(o);
+      if(r.error){d.querySelectorAll(".er").forEach(n=>n.remove());d.insertAdjacentHTML("beforeend",`<p class="er" style="color:var(--er)">${esc(r.error.message)}</p>`);return}
+      d.close();await refresh()}};
+  d.showModal();
+}
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.v){S.view=t.dataset.v;render();return}
+  if(t.dataset.s){S.sec=t.dataset.s;render();return}
+  const a=t.dataset.a,id=t.dataset.id;if(!a)return;
+  S.err=null;
+  try{
+  if(a==="add"){openForm();return}
+  if(a==="edit"){openForm(S.merchants.find(m=>m._id===id));return}
+  if(a==="mode"){S.mode=S.mode==="up"?"in":"up";render();return}
+  if(a==="login"||a==="signup"){
+    const email=$("#em").value.trim(),pw=$("#pw").value;
+    if(a==="signup"){const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{name:($("#nm").value||"").trim()}}});
+      if(error)S.err=error.message;else if(!data.session){S.err="Account created. Confirm the email we sent, then sign in.";S.mode="in"}}
+    else{const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)S.err=error.message}
+    await refresh();return}
+  if(a==="out"){await sb.auth.signOut();S.users=[];S.merchants=[];await refresh();return}
+  let r;
+  if(a==="del"||a==="rm"){if(S.confirm!==id){S.confirm=id;render();return}S.confirm=null;
+    r=a==="del"?await sb.from("merchants").delete().eq("id",id):await sb.from("profiles").delete().eq("id",id)}
+  else if(a==="csv"){const rows=[LABEL,...scope().map(m=>KEYS.map(k=>m[k]||""))];
+    const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");await downloads.save({filename:"merchants.csv",data:csv});return}
+  else if(a==="xlsx"){await downloads.save({filename:"POS_DASHBOARD_MONITORING.xlsx",data:xlsxData()});return}
+  else if(a==="seed"||a==="seedpg"){const pg=a==="seedpg";
+    r=await sb.from("merchants").insert((pg?SEED_PG:SEED).map(x=>{const o={type:pg?"pg":"pos"};KEYS.forEach((k,i)=>o[k]=x[i]);return o}))}
+  else if(a==="mf"){const m=S.merchants.find(x=>x._id===id),cur={...(m.maint||{})},j=t.dataset.m,Y=S.year,was=mo(m,Y,j);cur[Y+"-"+j]=was?"NO":"YES";if(Y===LEGACY_YEAR)delete cur[j];r=await sb.from("merchants").update({maint:cur}).eq("id",id)}
+  else if(a==="approve")r=await sb.from("profiles").update({status:"active",perms:{pos:true,pg:false,add:false,edit:false,delete:false,export:false}}).eq("id",id);
+  else if(a==="enable"||a==="disable")r=await sb.from("profiles").update({status:a==="enable"?"active":"disabled"}).eq("id",id);
+  else if(a==="role"){const u=S.users.find(x=>x.id===id);r=await sb.from("profiles").update({role:u.role==="admin"?"user":"admin"}).eq("id",id)}
+  if(r&&r.error)S.err=r.error.message;
+  await refresh();
+  }catch(err){S.err=String(err.message||err);render()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pw"){const b=document.querySelector(".fbox .pri");if(b)b.click()}});
+document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;render()}});
+document.addEventListener("change",async e=>{
+  const c=e.target;if(c.id==="yr"){S.year=+c.value;render();return}if(c.dataset.yf){const m=S.merchants.find(x=>x._id===c.dataset.yf),Y=S.year,cur={...(m.maint||{})};
+    if(m.paid==="YES"&&cur["f-"+LEGACY_YEAR]===undefined)cur["f-"+LEGACY_YEAR]="-";
+    cur["f-"+Y]=c.value;const upd={maint:cur};if(Y===NOWY)upd.paid=c.value==="NO"?"NO":"YES";
+    const r=await sb.from("merchants").update(upd).eq("id",m._id);if(r.error)S.err=r.error.message;await refresh();return}
+  if(!c.dataset.u)return;
+  const u=S.users.find(x=>x.id===c.dataset.u),perms={...(u.perms||{}),[c.dataset.p]:c.checked};
+  const r=await sb.from("profiles").update({perms}).eq("id",u.id);if(r.error)S.err=r.error.message;await refresh();
+});
+async function init(){
+  if(SUPABASE_URL.startsWith("PASTE")){S.ready=true;render();return}
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  await refresh();
+  const live=()=>{if(S.session)loadData().then(render)};
+  sb.channel("live").on("postgres_changes",{event:"*",schema:"public",table:"merchants"},live).on("postgres_changes",{event:"*",schema:"public",table:"profiles"},()=>{if(S.session)refresh()}).subscribe();
+}
+init();
+</script>
+</body>
+</html>
